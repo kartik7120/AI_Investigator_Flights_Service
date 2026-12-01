@@ -51,6 +51,14 @@ public class FlightService {
         );
     }
 
+    public Flight getFlight(String flightID) {
+
+        int a = Integer.parseInt(flightID);
+
+        return flightRepo.findById(a).orElse(null);
+
+    }
+
     public List<SSR> getFlightSSR(int flightID, FareType fareType) {
 
         return flightRepo.findSSRsByFlightIdAndFareType(flightID, fareType);

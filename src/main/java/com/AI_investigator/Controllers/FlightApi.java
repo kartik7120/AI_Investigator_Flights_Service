@@ -2,6 +2,7 @@ package com.AI_investigator.Controllers;
 
 import com.AI_investigator.Components.FlightMapper;
 import com.AI_investigator.Components.SSRMapper;
+import com.AI_investigator.Repo.SSRRepo;
 import com.AI_investigator.dto.*;
 import com.AI_investigator.dto.enums.FareType;
 import com.AI_investigator.model.*;
@@ -38,6 +39,12 @@ public class FlightApi {
 
     @Autowired
     private BookingDraftPassengerService bookingDraftPassengerService;
+
+    @Autowired
+    private SSRService ssrService;
+
+    @Autowired
+    private SeatService seatService;
 
     @PostMapping("/seedFlights")
     public ResponseEntity<List<Flight>> seedFlights() {
@@ -92,6 +99,36 @@ public class FlightApi {
         GetFlightResponseDTO getFlightResponseDTO = flightMapper.toDTO(f);
 
         return ResponseEntity.ok(getFlightResponseDTO);
+    }
+
+    @GetMapping("/hello")
+    public String getHello() {
+        return "Hellooooooooooooooooooooooooooooooo";
+    }
+
+    @PostMapping("/flight/{flightID}")
+    public ResponseEntity<Flight> getFlightPrice(@RequestParam("flightID") String flightID) {
+
+        Flight flight = flightService.getFlight(flightID);
+
+        return ResponseEntity.ok(flight);
+
+    }
+
+    @PostMapping("/flight/{flightID}/{ssrID}")
+    public ResponseEntity<SSR> getSSR(@RequestParam("flightID") String flightID, @RequestParam("ssrID") String ssrID) {
+
+        SSR ssr = ssrService.getSSRList(Integer.parseInt(flightID));
+
+        return ResponseEntity.ok(ssr);
+    }
+
+    @PostMapping("/flight/{flightID}/{seatID}")
+    public ResponseEntity<Seat> getSeat(@RequestParam("flightID") String flightID, @RequestParam("seatID") String seatID) {
+
+        Seat s = seatService.getSeatById(Integer.valueOf(seatID));
+
+        return ResponseEntity.ok(s);
     }
 
     @PostMapping("/generateSessionID")
