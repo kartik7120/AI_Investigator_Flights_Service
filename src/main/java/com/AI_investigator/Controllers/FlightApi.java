@@ -2,16 +2,20 @@ package com.AI_investigator.Controllers;
 
 import com.AI_investigator.Components.FlightMapper;
 import com.AI_investigator.Components.SSRMapper;
+import com.AI_investigator.Repo.BookingConfirmedRepo;
 import com.AI_investigator.Repo.SSRRepo;
 import com.AI_investigator.dto.*;
 import com.AI_investigator.dto.enums.FareType;
 import com.AI_investigator.model.*;
 import com.AI_investigator.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,6 +49,15 @@ public class FlightApi {
 
     @Autowired
     private SeatService seatService;
+
+    @Autowired
+    private BookingConfirmedService bookingConfirmedService;
+
+    @Autowired
+    private BookingSSRService bookingSSRService;
+
+    @Autowired
+    private BookingSeatService bookingSeatsService;
 
     @PostMapping("/seedFlights")
     public ResponseEntity<List<Flight>> seedFlights() {
@@ -107,28 +120,36 @@ public class FlightApi {
     }
 
     @PostMapping("/flight/{flightID}")
-    public ResponseEntity<Flight> getFlightPrice(@RequestParam("flightID") String flightID) {
+    public ResponseEntity<PaymentFlightDTO> getFlightPrice(@RequestParam("flightID") String flightID) {
 
         Flight flight = flightService.getFlight(flightID);
 
-        return ResponseEntity.ok(flight);
+        Long id = flight.getId();
+        String name = flight.getFlightNumber();
+        BigDecimal price = flight.getCurrentPrice().getFirst().getBasePrice();
+
+        return ResponseEntity.ok(new PaymentFlightDTO(id, name, price));
 
     }
 
-    @PostMapping("/flight/{flightID}/{ssrID}")
-    public ResponseEntity<SSR> getSSR(@RequestParam("flightID") String flightID, @RequestParam("ssrID") String ssrID) {
+    @PostMapping("/flight/{flightID}/ssr/{ssrID}")
+    public ResponseEntity<PaymentSSRDTO> getSSR(@RequestParam("flightID") String flightID, @RequestParam("ssrID") String ssrID) {
 
         SSR ssr = ssrService.getSSRList(Integer.parseInt(flightID));
 
-        return ResponseEntity.ok(ssr);
+        return ResponseEntity.ok(new PaymentSSRDTO(ssr.getId(), ssr.getPrice(), ssr.getType().getFullName()));
     }
 
-    @PostMapping("/flight/{flightID}/{seatID}")
-    public ResponseEntity<Seat> getSeat(@RequestParam("flightID") String flightID, @RequestParam("seatID") String seatID) {
+    @PostMapping("/flight/{flightID}/seat/{seatID}")
+    public ResponseEntity<PaymentSeatDTO> getSeat(@RequestParam("flightID") String flightID, @RequestParam("seatID") String seatID) {
 
         Seat s = seatService.getSeatById(Integer.valueOf(seatID));
 
-        return ResponseEntity.ok(s);
+        String seatName = s.getSeatNumber();
+        int price = s.getPrice();
+        Long id = s.getId();
+
+        return ResponseEntity.ok(new PaymentSeatDTO(id, price, seatName));
     }
 
     @PostMapping("/generateSessionID")
@@ -187,5 +208,71 @@ public class FlightApi {
         String resp = bookingDraftSeatService.createBookingSSRService(requests, sessionID);
 
         return ResponseEntity.ok("Seats added to booking draft");
+    }
+
+    @PostMapping("/confirmBooking/{paymentID}")
+    public ResponseEntity<String> confirmBooking(@RequestBody BookingConfirmedDTO bookingConfirmDTO, @PathVariable String paymentID) {
+
+//        First need to take and decrease and add the bookingSSR model and BookingConfirmed Model with the payment ID
+
+        List<BookingConfirmedDTO.BookingSSRDTO> ssrs = bookingConfirmDTO.bookingSsrs();
+
+        try {
+
+            BookingConfirmed bookingConfirmed = new BookingConfirmed();
+
+            bookingConfirmed.setCurrency(bookingConfirmDTO.payment().currency());
+            bookingConfirmed.setPaymentId(bookingConfirmDTO.payment().paymentId());
+            bookingConfirmed.setTotalAmount(bookingConfirmDTO.payment().totalAmount());
+            bookingConfirmed.setCustomerFirstName(bookingConfirmDTO.customer().firstName());
+            bookingConfirmed.setCustomerLastName(bookingConfirmDTO.customer().lastName());
+            bookingConfirmed.setCustomerPhone(bookingConfirmDTO.customer().phone());
+            bookingConfirmed.setStatus(BookingStatus.valueOf(bookingConfirmDTO.status()));
+            bookingConfirmed.setPnr(bookingConfirmDTO.pnr());
+
+            List<BookingSSR> bookingSSRSFromDTO = new ArrayList<>();
+
+            for (BookingConfirmedDTO.BookingSSRDTO bookingSSRDTO : bookingConfirmDTO.bookingSsrs()) {
+
+                BookingSSR temp = bookingSSRService.getBookingSSR(bookingSSRDTO.id());
+
+                bookingSSRSFromDTO.add(temp);
+            }
+
+            bookingConfirmed.setBookingSsrs(bookingSSRSFromDTO);
+            Flight flight = flightService.getFlight(Math.toIntExact(bookingConfirmDTO.flight().flightId()));
+            bookingConfirmed.setFlight(flight);
+
+            List<BookingSeat> bookingSeats = new ArrayList<>();
+
+            for (BookingSeatDTO seats : bookingConfirmDTO.seats()) {
+
+                BookingSeat seat = bookingSeatsService.getSeats(seats.seatId()).orElse(null);
+
+                bookingSeats.add(seat);
+            }
+
+            BookingSeatService.updateSeatStatus(bookingSeats);
+
+            bookingConfirmed.setBookingSeats(bookingSeats);
+
+            bookingConfirmedService.saveBookingConfirmedRepo(bookingConfirmed);
+
+            List<BookingSSR> bookingSSRList = new ArrayList<>();
+
+            for (BookingConfirmedDTO.BookingSSRDTO ssr : ssrs) {
+
+                BookingSSR s = bookingSSRService.getBookingSSR(ssr.id());
+                bookingSSRList.add(s);
+            }
+
+            ssrService.adjustSSR(bookingSSRList, bookingConfirmed);
+
+        } catch (Exception e) {
+//            TODO: Handle the exception here
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+        return ResponseEntity.ok("success");
     }
 }
