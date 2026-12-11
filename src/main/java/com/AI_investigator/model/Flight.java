@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @Entity
@@ -61,4 +62,21 @@ public class Flight {
             orphanRemoval = true
     )
     private List<SSR> ssrList;
+
+    @Override
+    public String toString() {
+        return "Flight{" +
+                "id=" + id +
+                ", flightNumber='" + flightNumber + '\'' +
+                ", departureSector=" + departureSector +
+                ", destinationSector=" + destinationSector +
+                ", departureTime=" + departureTime +
+                ", arrivalTime=" + arrivalTime +
+                ", basePrice=" + basePrice +
+                ", currentPrice=" + currentPrice +
+                ", baggageAllowance=" + Arrays.toString(baggageAllowance) +
+                ", fareType=" + Arrays.toString(fareType) +
+                ", status=" + status +
+                '}';
+    }
 }

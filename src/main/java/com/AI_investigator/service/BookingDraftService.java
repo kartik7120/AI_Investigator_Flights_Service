@@ -53,12 +53,12 @@ public class BookingDraftService {
     }
 
     private BigDecimal getFareAmount(Flight flight, FareType fareType) {
-
-        return flight.getCurrentPrice()
+        
+        return flight.getBasePrice()
                 .stream()
                 .filter(price -> price.getFareType() == fareType)
                 .findFirst()
-                .map(Price::getCurrentPrice)
+                .map(Price::getBasePrice)
                 .orElseThrow(() ->
                         new RuntimeException("Fare not found for " + fareType));
     }
