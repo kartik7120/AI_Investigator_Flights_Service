@@ -195,6 +195,12 @@ public class FlightApi {
             @PathVariable String sessionID,
             @RequestBody List<BookingDraftSSRRequest> requests) {
 
+        System.out.println("booking draft ssr requests : " + requests);
+
+        if (requests.isEmpty()) {
+            return ResponseEntity.ok("No SSRs added");
+        }
+
         String resp = bookingDraftSSRService.createBookingDraftSSR(requests, sessionID);
 
         return ResponseEntity.ok("SSRs added to booking draft");
