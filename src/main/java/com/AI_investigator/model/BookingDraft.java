@@ -22,6 +22,9 @@ public class BookingDraft {
     @Column(name = "session_id", nullable = false, unique = true)
     private String sessionId;
 
+    @Column(name = "idempotency_key", nullable = false, unique = true)
+    private String idempotencyKey;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingDraftStatus status;

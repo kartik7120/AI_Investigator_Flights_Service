@@ -1,6 +1,7 @@
 package com.AI_investigator.model;
 
 import jakarta.persistence.*;
+import jakarta.ws.rs.DefaultValue;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,7 @@ public class BookingSSR {
     private SSR ssr;
 
     @Column(name = "quantity", nullable = false)
+    @DefaultValue("1")
     private Integer quantity;
 
     @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)

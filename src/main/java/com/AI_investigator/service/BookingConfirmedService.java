@@ -67,4 +67,19 @@ public class BookingConfirmedService {
 
         bookingConfirmedRepo.save(bookingConfirmed);
     }
+
+    public BookingConfirmed getBookingByPaymentId(String paymentId) {
+
+        return bookingConfirmedRepo.findByPaymentId(paymentId);
+    }
+
+    public BookingConfirmed getBookingByIdempotentKey(String idempotentKey) {
+
+        return bookingConfirmedRepo.findByIdempotentKey(idempotentKey);
+    }
+
+    public BookingConfirmed getBookingByPnr(String pnr) {
+
+        return bookingConfirmedRepo.findByPnr(pnr);
+    }
 }

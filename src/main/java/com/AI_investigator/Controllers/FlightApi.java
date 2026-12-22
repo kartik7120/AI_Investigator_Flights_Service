@@ -165,9 +165,10 @@ public class FlightApi {
         return ResponseEntity.ok(sessionID);
     }
 
-    @PostMapping("/bookingDraft/{sessionID}/flights")
+    @PostMapping("/bookingDraft/{sessionID}/flights/{idempotentKey}")
     public ResponseEntity<String> bookingDraft(
             @PathVariable String sessionID,
+            @PathVariable String idempotentKey,
             @RequestBody List<BookingDraftFlightRequest> requests) {
 
 
@@ -175,7 +176,7 @@ public class FlightApi {
                 .getBookingDraftById(sessionID)
                 .orElseThrow(() -> new RuntimeException("Booking draft not found"));
 
-        bookingDraftService.createBookingDraft(requests, draft);
+        bookingDraftService.createBookingDraft(requests, draft, idempotentKey);
 
         return ResponseEntity.ok("Flights added to booking draft");
     }
@@ -214,6 +215,26 @@ public class FlightApi {
         String resp = bookingDraftSeatService.createBookingSSRService(requests, sessionID);
 
         return ResponseEntity.ok("Seats added to booking draft");
+    }
+
+    @GetMapping("/bookingStatus/{idempotentKey}")
+    public ResponseEntity<BookingStatus> getBookingStatus(@PathVariable String idempotentKey) {
+
+        BookingConfirmed confirmedBooking = bookingConfirmedService.getBookingByIdempotentKey(idempotentKey);
+
+        return ResponseEntity.ok(confirmedBooking.getStatus());
+    }
+
+    @PostMapping("/booking/{pnr}")
+    public ResponseEntity<BookingConfirmDTO> getBooking(@PathVariable String pnr) {
+
+        BookingConfirmed confirmedBooking = bookingConfirmedService.getBookingByPnr(pnr);
+        List<BookingSSR> bookingSSR = confirmedBooking.getBookingSsrs();
+        List<BookingSeat> bookingSeats = confirmedBooking.getBookingSeats();
+
+        BookingConfirmDTO dto = new BookingConfirmDTO(confirmedBooking, bookingSSR, bookingSeats);
+
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping("/confirmBooking/{paymentID}")

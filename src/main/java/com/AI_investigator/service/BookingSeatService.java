@@ -3,6 +3,7 @@ package com.AI_investigator.service;
 import com.AI_investigator.Repo.BookingSeatRepo;
 import com.AI_investigator.Repo.SeatRepo;
 import com.AI_investigator.dto.enums.SeatStatus;
+import com.AI_investigator.model.BookingConfirmed;
 import com.AI_investigator.model.BookingSeat;
 import com.AI_investigator.model.Seat;
 import jakarta.transaction.Transactional;
@@ -38,8 +39,21 @@ public class BookingSeatService {
         }
     }
 
-    public Optional<BookingSeat> getSeats(long seatID) {
+    public BookingSeat getSeats(long seatID) {
 
-        return bookingSeatRepo.findById(seatID);
+        return bookingSeatRepo.findById(seatID).orElse(null);
+    }
+
+    public BookingSeat createSeat(Seat temp, BookingConfirmed bookingConfirmed) {
+
+        BookingSeat s = new BookingSeat();
+
+        s.setBooking(bookingConfirmed);
+        s.setSeat(temp);
+        s.setSeatPrice(s.getSeatPrice());
+
+        bookingSeatRepo.save(s);
+
+        return s;
     }
 }

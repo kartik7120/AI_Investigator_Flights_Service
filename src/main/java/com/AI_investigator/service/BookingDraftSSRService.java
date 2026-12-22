@@ -72,4 +72,13 @@ public class BookingDraftSSRService {
         return "Draft SSR created";
     }
 
+    public BookingDraftSSR getDraftSSRById(Long id) {
+
+        return bookingDraftSSRRepo.findById(id).orElse(null);
+    }
+
+    public List<BookingDraftSSR> getDraftSSRByFlightID(Long id) {
+
+        return bookingDraftSSRRepo.findByDraftFlight_Id(id);
+    }
 }

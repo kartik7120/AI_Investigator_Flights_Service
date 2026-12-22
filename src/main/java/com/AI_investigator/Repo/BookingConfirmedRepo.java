@@ -5,4 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BookingConfirmedRepo extends JpaRepository<BookingConfirmed, Long> {
     BookingConfirmed findByPnr(String pnr);
+
+    BookingConfirmed findByPaymentId(String paymentId);
+
+    BookingConfirmed findByIdempotentKey(String idempotentKey);
 }

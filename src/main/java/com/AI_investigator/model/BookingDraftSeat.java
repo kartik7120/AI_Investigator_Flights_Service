@@ -14,18 +14,18 @@ public class BookingDraftSeat {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    public Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "draft_flight_id", nullable = false)
-    private BookingDraftFlight draftFlight;
+    public BookingDraftFlight draftFlight;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "seat_id", nullable = false)
-    private Seat seat;
+    public Seat seat;
 
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal price;
+    public BigDecimal price;
 
     // getters and setters
 }

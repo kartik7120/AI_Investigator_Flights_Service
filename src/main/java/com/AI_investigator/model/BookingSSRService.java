@@ -14,4 +14,16 @@ public class BookingSSRService {
 
         return bookingSSRRepo.findById(ssrId).orElse(null);
     }
+
+    public BookingSSR createSSR(SSR temp, BookingConfirmed bookingConfirmed) {
+
+        BookingSSR t = new BookingSSR();
+
+        t.setSsr(temp);
+        t.setBooking(bookingConfirmed);
+        t.setQuantity(1);
+        t.setTotalPrice(temp.getPrice());
+
+        return bookingSSRRepo.save(t);
+    }
 }

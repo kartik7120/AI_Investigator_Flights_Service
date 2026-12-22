@@ -62,4 +62,9 @@ public class BookingDraftSeatService {
 
         return "Seat Draft Created Successfully";
     }
+
+    public List<BookingDraftSeat> findSeatsByFlightID(Long id) {
+
+        return bookingDraftSeatRepo.findByDraftFlight_Id(id);
+    }
 }

@@ -49,6 +49,9 @@ public class BookingConfirmed {
     @Column(name = "customer_phone", nullable = false)
     private String customerPhone;
 
+    @Column(name = "idempotent_key", nullable = false, unique = true)
+    private String idempotentKey;
+
     // Flight and seat references
 
     @ManyToOne(fetch = FetchType.LAZY)

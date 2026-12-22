@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class BookingDraftPassengerService {
@@ -18,6 +19,11 @@ public class BookingDraftPassengerService {
 
     @Autowired
     private BookingDraftService bookingDraftService;
+
+    public Optional<BookingDraftPassenger> getDraftPassengerById(long id) {
+
+        return bookingDraftPassengerRepo.findById(id);
+    }
 
     public void save(BookingDraftPassenger bookingDraftPassenger) {
 
@@ -46,5 +52,10 @@ public class BookingDraftPassengerService {
         bookingDraftPassengerEntity.setFirstName(bookingDraftPassenger.firstName());
         bookingDraftPassengerEntity.setDateOfBirth(bookingDraftPassenger.dateOfBirth());
         return bookingDraftPassengerEntity;
+    }
+
+    public BookingDraftPassenger getDraftPassengerByBookingDraftID(long booking_draft_passenger_id) {
+
+        return bookingDraftPassengerRepo.findByDraftFlight_Id(booking_draft_passenger_id);
     }
 }

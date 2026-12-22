@@ -26,7 +26,7 @@ public class BookingDraftService {
 
     public void createBookingDraft(
             List<BookingDraftFlightRequest> requests,
-            BookingDraft bookingDraft) {
+            BookingDraft bookingDraft, String idempotentKey) {
 
         for (BookingDraftFlightRequest request : requests) {
 
@@ -49,11 +49,13 @@ public class BookingDraftService {
             bookingDraft.getFlights().add(draftFlight);
         }
 
+        bookingDraft.setIdempotencyKey(idempotentKey);
+
         bookingDraftRepo.save(bookingDraft);
     }
 
     private BigDecimal getFareAmount(Flight flight, FareType fareType) {
-        
+
         return flight.getBasePrice()
                 .stream()
                 .filter(price -> price.getFareType() == fareType)
@@ -66,6 +68,11 @@ public class BookingDraftService {
     public Optional<BookingDraft> getBookingDraftById(String sessionID) {
 
         return Optional.ofNullable(bookingDraftRepo.getBookingDraftBysessionId(sessionID));
+    }
+
+    public Optional<BookingDraft> getBookingByIdempotentKey(String idempotentKey) {
+
+        return Optional.ofNullable(bookingDraftRepo.getBookingDraftByIdempotentKey(idempotentKey));
     }
 
     public BookingDraft saveBookingDraft(BookingDraft bookingDraft) {
